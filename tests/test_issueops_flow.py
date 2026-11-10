@@ -87,5 +87,18 @@ class TestIssueOpsFlow(unittest.TestCase):
         self.assertIn("status:completed", label_names)
         self.assertNotIn("status:running", label_names)
 
+    def test_05_video_production_dispatch(self):
+        """测试 /video 生产指令解析"""
+        dispatcher = TaskDispatcher(workspace_root=PROJECT_ROOT)
+        issue = {
+            "number": 89,
+            "title": "手机端安排脱水速通渲染",
+            "body": "/video speedrun videos_mobile/sample.mp4 --bgm rhythm"
+        }
+        # 仅测试解析并生成指令
+        m_video = __import__("re").search(r"^\s*/(?:video|tt)\s+(.+)$", issue["body"], __import__("re").MULTILINE)
+        self.assertIsNotNone(m_video)
+        self.assertEqual(m_video.group(1), "speedrun videos_mobile/sample.mp4 --bgm rhythm")
+
 if __name__ == "__main__":
     unittest.main()

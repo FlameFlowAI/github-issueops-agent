@@ -54,6 +54,14 @@ class TaskDispatcher:
             cmd_to_run = "/data/workspace/command_center_ctl.sh sync"
             task_type = "context_sync"
 
+        # 3.5 提取乒乓视频工程命令 /video 或 /tt (全自动调度 tt_cli 生产流水线)
+        elif re.search(r"^\s*/(?:video|tt)\s+(.+)$", body, re.MULTILINE):
+            m_video = re.search(r"^\s*/(?:video|tt)\s+(.+)$", body, re.MULTILINE)
+            cmd_args = m_video.group(1).strip()
+            tt_cli_path = "/data/workspace/tt-video-studio/tt_cli.py"
+            cmd_to_run = f"{sys.executable} {tt_cli_path} {cmd_args}"
+            task_type = "video_production"
+
         # 4. 提取 Markdown 中的 bash 代码块
         elif "```bash" in body or "```sh" in body:
             m_code = re.search(r"```(?:bash|sh)\s*\n(.*?)\n```", body, re.DOTALL)
